@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معركة الأرواح</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:sans-serif;background:#1b1446;color:#fff;text-align:center;padding:16px;min-height:100vh}
+h1{font-size:2rem;text-shadow:3px 3px #e83e8c;margin-bottom:12px}
+.hp{display:flex;justify-content:space-between;max-width:480px;margin:auto;font-size:1.2rem}
+.row{display:flex;gap:10px;justify-content:center;margin:14px 0;min-height:170px;align-items:center}
+.card{width:30%;max-width:130px;height:170px;border:4px solid #fff;border-radius:14px;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:6px;box-shadow:5px 5px #0008}
+button.card{cursor:pointer}
+button.card:active{transform:translateY(-8px)}
+.f{background:#d93a2b}.w{background:#1769c2}.a{background:#16875a}
+.face{font-size:3.2rem}
+.pow{font-size:1.5rem;font-weight:bold}
+#msg{min-height:3em;font-size:1.1rem;line-height:1.6}
+#again{font:inherit;padding:10px 24px;border:0;border-radius:10px;background:#ffd43b;color:#1b1446;font-weight:bold}
+p.rule{opacity:.85;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>معركة الأرواح</h1>
+<div class="hp"><span>أنت ❤️ <b id="me"></b></span><span>الخصم ❤️ <b id="foe"></b></span></div>
+<div class="row" id="arena"></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row" id="hand"></div>
+<button id="again" onclick="start()" hidden>العب مرة ثانية</button>
+<p class="rule">🔥 تغلب 🌪️ ، و🌪️ تغلب 💧 ، و💧 تغلب 🔥 (العنصر الأقوى يزيد 3)</p>
+<script>
+const CARDS=[
+ ['رايكو','🦊','f',7],['أكاري','🐉','f',9],['هومورا','🦁','f',5],
+ ['ميزو','🐬','w',6],['شيزوكو','🐢','w',8],['أومي','🦈','w',9],
+ ['كازي','🦅','a',7],['سورا','🐺','a',8],['هاياتي','🐱','a',5]];
+const ICON={f:'🔥',w:'💧',a:'🌪️'}, BEATS={f:'a',a:'w',w:'f'};
+const $=id=>document.getElementById(id);
+let me,foe,mine,theirs;
+const draw=()=>CARDS[Math.floor(Math.random()*CARDS.length)];
+const inner=c=>`<b>${c[0]}</b><span class="face">${c[1]}</span><span class="pow">${ICON[c[2]]} ${c[3]}</span>`;
+function show(){
+  $('me').textContent=me; $('foe').textContent=foe;
+  $('hand').innerHTML=me&&foe?mine.map((c,i)=>`<button class="card ${c[2]}" onclick="play(${i})">${inner(c)}</button>`).join(''):'';
+}
+function play(i){
+  const a=mine[i], j=Math.floor(Math.random()*3), b=theirs[j];
+  const x=a[3]+(BEATS[a[2]]===b[2]?3:0), y=b[3]+(BEATS[b[2]]===a[2]?3:0);
+  if(x>y) foe=Math.max(0,foe-(x-y)); else me=Math.max(0,me-(y-x));
+  $('arena').innerHTML=`<div class="card ${a[2]}">${inner(a)}</div><b>ضد</b><div class="card ${b[2]}">${inner(b)}</div>`;
+  let text=x>y?`ضربة ناجحة! خسر الخصم ${x-y}`:y>x?`هجوم الخصم أقوى، خسرت ${y-x}`:'تعادل!';
+  if(!foe) text='🏆 فزت بالمعركة!';
+  if(!me) text='خسرت هذه المرة، حاول من جديد';
+  $('msg').textContent=text;
+  mine[i]=draw(); theirs[j]=draw();
+  $('again').hidden=me>0&&foe>0;
+  show();
+}
+function start(){
+  me=foe=20; mine=[draw(),draw(),draw()]; theirs=[draw(),draw(),draw()];
+  $('arena').innerHTML=''; $('msg').textContent='اختر بطاقة للهجوم';
+  $('again').hidden=true; show();
+}
+start();
+</script>
+</body>
+</html>
